@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeSwap — Betting Code Converter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #22c55e;
+      --green-light: #4ade80;
+      --green-dim: #16a34a;
+      --bg: #0a0e0a;
+      --bg-card: #0d120d;
+      --bg-input: #111711;
+      --border: #1e2e1e;
+      --border-accent: #2e4a2e;
+      --text: #e8f5e8;
+      --text-muted: #a0b8a0;
+      --text-dim: #6a9a6a;
+      --text-faint: #3a5a3a;
+      --error-bg: #1a0808;
+      --error-border: #7f1d1d;
+      --error-text: #fca5a5;
+      --result-bg: #071507;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: var(--green);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-icon svg { width: 20px; height: 20px; }
+
+    .logo-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 1px;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: var(--green-light);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 1.5px;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .hero-title span { color: var(--green-light); }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--green-light);
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    /* ── SITE GRID ── */
+    .sites-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .site-btn {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .site-btn:hover { border-color: var(--green); background: #122012; }
+    .site-btn.active { border-color: var(--green); background: #0f2a0f; }
+    .site-btn.active .site-name { color: var(--green-light); }
+
+    .site-dot {
+      width: 30px; height: 30px;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+    }
+
+    .site-name { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex; align-items: center; justify-content: center;
+      padding: 0.4rem 0;
+      gap: 12px;
+    }
+
+    .divider-line { height: 1px; background: var(--border); flex: 1; }
+
+    .divider-icon {
+      width: 30px; height: 30px;
+      background: var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── INPUT ── */
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 10px 13px;
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s;
+      line-height: 1.5;
+    }
+
+    textarea:focus { border-color: var(--green); }
+    textarea::placeholder { color: var(--text-faint); }
+
+    /* ── CONVERT BUTTON ── */
+    .convert-btn {
+      width: 100%;
+      background: var(--green);
+      color: #071007;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      border: none;
+      border-radius: 9px;
+      padding: 14px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .convert-btn:hover { background: var(--green-dim); }
+    .convert-btn:active { transform: scale(0.98); }
+
+    .convert-btn:disabled {
+      background: var(--border);
+      color: var(--text-faint);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid #071007;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── ERROR ── */
+    .error-box {
+      background: var(--error-bg);
+      border: 1.5px solid var(--error-border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 13px;
+      color: var(--error-text);
+      margin-bottom: 1rem;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .error-box.visible { display: block; }
+
+    /* ── RESULT ── */
+    .result-card {
+      background: var(--result-bg);
+      border: 1.5px solid var(--green);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-card.visible { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .result-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--green-light);
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      background: var(--border);
+      border: 1px solid var(--border-accent);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 4px 11px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .copy-btn:hover { background: var(--border-accent); color: var(--green-light); }
+
+    .result-code {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px;
+      letter-spacing: 3px;
+      color: var(--green-light);
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+
+    .result-guidance {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .steps-header {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--green-light);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 6px 0;
+      border-bottom: 1px solid #102010;
+      line-height: 1.5;
+    }
+
+    .step-item:last-child { border-bottom: none; }
+
+    .step-num {
+      color: var(--green-light);
+      font-weight: 700;
+      flex-shrink: 0;
+      min-width: 16px;
+    }
+
+    .result-note {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #1e3a1e;
+      line-height: 1.5;
+    }
+
+    /* ── NOTICE ── */
+    .notice {
+      background: #0d1a0d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    .notice strong { color: var(--text-muted); font-weight: 600; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      font-size: 12px;
+      color: var(--text-faint);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 400px) {
+      .sites-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-icon">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 10h14M10 3l7 7-7 7" stroke="#071007" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">CodeSwap</div>
+      <div class="logo-sub">Betting Code Converter</div>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="hero">
+      <h1 class="hero-title">Convert Your <span>Booking Code</span></h1>
+      <p class="hero-sub">Paste a code from one site, pick your target — get step-by-step conversion guidance.</p>
+    </div>
+
+    <!-- FROM -->
+    <div class="card">
+      <span class="card-label">From — Source site</span>
+      <div class="sites-grid" id="from-sites">
+        <button class="site-btn" onclick="selectSite('from','sportybet',this)">
+          <div class="site-dot" style="background:#1a3a5c;color:#60a5fa;">SB</div>
+          <span class="site-name">Sportybet</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('from','bet9ja',this)">
+          <div class="site-dot" style="background:#3a1a0a;color:#fb923c;">B9</div>
+          <span class="site-name">Bet9ja</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('from','1xbet',this)">
+          <div class="site-dot" style="background:#1a1a3a;color:#a78bfa;">1X</div>
+          <span class="site-name">1xBet</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('from','betking',this)">
+          <div class="site-dot" style="background:#2a1a00;color:#fbbf24;">BK</div>
+          <span class="site-name">BetKing</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('from','paripesa',this)">
+          <div class="site-dot" style="background:#0a2a1a;color:#34d399;">PP</div>
+          <span class="site-name">Paripesa</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('from','msport',this)">
+          <div class="site-dot" style="background:#2a0a1a;color:#f472b6;">MS</div>
+          <span class="site-name">MSport</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CODE INPUT -->
+    <div class="card">
+      <span class="card-label">Your booking code</span>
+      <textarea id="booking-code" rows="2" placeholder="Paste your booking code here e.g. ABC123XY, 3Y7KQ2..."></textarea>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-icon">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 2v10M3 8l4 4 4-4" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- TO -->
+    <div class="card">
+      <span class="card-label">To — Target site</span>
+      <div class="sites-grid" id="to-sites">
+        <button class="site-btn" onclick="selectSite('to','sportybet',this)">
+          <div class="site-dot" style="background:#1a3a5c;color:#60a5fa;">SB</div>
+          <span class="site-name">Sportybet</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('to','bet9ja',this)">
+          <div class="site-dot" style="background:#3a1a0a;color:#fb923c;">B9</div>
+          <span class="site-name">Bet9ja</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('to','1xbet',this)">
+          <div class="site-dot" style="background:#1a1a3a;color:#a78bfa;">1X</div>
+          <span class="site-name">1xBet</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('to','betking',this)">
+          <div class="site-dot" style="background:#2a1a00;color:#fbbf24;">BK</div>
+          <span class="site-name">BetKing</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('to','paripesa',this)">
+          <div class="site-dot" style="background:#0a2a1a;color:#34d399;">PP</div>
+          <span class="site-name">Paripesa</span>
+        </button>
+        <button class="site-btn" onclick="selectSite('to','msport',this)">
+          <div class="site-dot" style="background:#2a0a1a;color:#f472b6;">MS</div>
+          <span class="site-name">MSport</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-box" id="error-box"></div>
+
+    <!-- BUTTON -->
+    <button class="convert-btn" id="convert-btn" onclick="convert()">
+      <span id="btn-text">Convert Code</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+
+    <!-- RESULT -->
+    <div class="result-card" id="result-card">
+      <div class="result-header">
+        <span class="result-title" id="result-title">Converted code</span>
+        <button class="copy-btn" onclick="copyCode()">Copy code</button>
+      </div>
+      <div class="result-code" id="result-code"></div>
+      <div class="result-guidance" id="result-guidance"></div>
+      <div class="steps-header" id="steps-header" style="display:none;">How to recreate on target site</div>
+      <div id="result-steps"></div>
+      <div class="result-note" id="result-note"></div>
+    </div>
+
+    <!-- NOTICE -->
+    <div class="notice">
+      <strong>How it works:</strong> Booking codes are site-specific tokens — there is no universal decoder. CodeSwap uses AI to guide you through manually recreating your slip on the target site. For full automation, the target site would need an open API.
+    </div>
+
+  </main>
+
+  <footer>
+    CodeSwap &mdash; built for Nigerian bettors &bull; No data stored &bull; AI-powered guidance
+  </footer>
+
+  <script>
+    const fromState = { site: null };
+    const toState   = { site: null };
+
+    const siteNames = {
+      sportybet: 'Sportybet',
+      bet9ja:    'Bet9ja',
+      '1xbet':   '1xBet',
+      betking:   'BetKing',
+      paripesa:  'Paripesa',
+      msport:    'MSport'
+    };
+
+    function selectSite(type, site, el) {
+      const grid = document.getElementById(type + '-sites');
+      grid.querySelectorAll('.site-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      if (type === 'from') fromState.site = site;
+      else toState.site = site;
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-box');
+      el.textContent = msg;
+      el.classList.add('visible');
+    }
+
+    function clearError() {
+      document.getElementById('error-box').classList.remove('visible');
+    }
+
+    function setLoading(on) {
+      const btn     = document.getElementById('convert-btn');
+      const txt     = document.getElementById('btn-text');
+      const spinner = document.getElementById('spinner');
+      btn.disabled        = on;
+      txt.textContent     = on ? 'Converting...' : 'Convert Code';
+      spinner.style.display = on ? 'block' : 'none';
+    }
+
+    function copyCode() {
+      const code = document.getElementById('result-code').textContent;
+      navigator.clipboard.writeText(code).catch(() => {});
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy code', 1600);
+    }
+
+    function showResult(code, from, to, data) {
+      document.getElementById('result-title').textContent = from + '  →  ' + to;
+      document.getElementById('result-code').textContent  = code;
+      document.getElementById('result-guidance').textContent = data.guidance || '';
+
+      const stepsWrap  = document.getElementById('result-steps');
+      const stepsHead  = document.getElementById('steps-header');
+      stepsWrap.innerHTML = '';
+
+      if (data.steps && data.steps.length) {
+        stepsHead.style.display = 'block';
+        stepsHead.textContent   = 'How to recreate on ' + to;
+        data.steps.forEach((step, i) => {
+          const row = document.createElement('div');
+          row.className = 'step-item';
+          row.innerHTML = `<span class="step-num">${i + 1}.</span><span>${step}</span>`;
+          stepsWrap.appendChild(row);
+        });
+      } else {
+        stepsHead.style.display = 'none';
+      }
+
+      document.getElementById('result-note').textContent = data.note || '';
+      document.getElementById('result-card').classList.add('visible');
+      document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function convert() {
+      clearError();
+      document.getElementById('result-card').classList.remove('visible');
+
+      const code = document.getElementById('booking-code').value.trim();
+
+      if (!fromState.site)   return showError('Please select the source betting site.');
+      if (!toState.site)     return showError('Please select the target betting site.');
+      if (!code)             return showError('Please paste your booking code.');
+      if (fromState.site === toState.site) return showError('Source and target sites must be different.');
+
+      setLoading(true);
+
+      const from = siteNames[fromState.site];
+      const to   = siteNames[toState.site];
+
+      const prompt = `A user has a betting booking code "${code}" from ${from} and wants to convert it to ${to}.
+
+Booking codes are encrypted, site-specific alphanumeric identifiers. You cannot decode the actual match selections, but you can help the user understand exactly how to recreate the bet.
+
+Respond ONLY with a valid JSON object — no markdown fences, no text outside JSON:
+{
+  "guidance": "One or two sentence summary of what they need to do",
+  "steps": [
+    "Clear step 1 instruction specific to ${to}",
+    "Clear step 2 instruction",
+    "Clear step 3 instruction",
+    "Step 4 if needed"
+  ],
+  "note": "One short honest caveat about cross-site booking code portability"
+}
+
+Be specific to ${from} and ${to}. Include where to find the original slip on ${from} (e.g. 'My Bets' section) and how to load/share on ${to}.`;
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        if (!res.ok) throw new Error('API error ' + res.status);
+
+        const data  = await res.json();
+        const raw   = data.content.map(i => i.text || '').join('');
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(clean);
+
+        showResult(code, from, to, parsed);
+      } catch (e) {
+        showError('Conversion failed. Check your internet connection and try again.');
+        console.error(e);
+      }
+
+      setLoading(false);
+    }
+
+    document.getElementById('booking-code').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); convert(); }
+    });
+  </script>
+
+</body>
+</html>
